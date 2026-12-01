@@ -17,3 +17,7 @@ phase2_*.txt
 live/
 *.zip
 *.log
+
+# deployment secrets and dumps
+deploy/.env
+deploy/backups/

@@ -1,0 +1,11 @@
+# SITE_ADDRESS is a domain (quakes.example.com) for automatic HTTPS, or ":80" to test
+# over plain HTTP by IP address before a domain points at the server.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy web:8080
+	header -Server
+	log {
+		output stdout
+		format console
+	}
+}

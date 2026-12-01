@@ -38,3 +38,8 @@ Known limitations
 ## Run
     docker build -t quake-detector .
     docker run --rm -v "$PWD":/app -v seisbench-cache:/root/.seisbench quake-detector
+
+## Deploy as a public site
+`deploy/` runs the live detector plus a public events page (map, table, comparison with
+the USGS catalog) on one small server for roughly $7–9 a month. See
+[docs/DEPLOY.md](docs/DEPLOY.md).

@@ -1,0 +1,36 @@
+:root {
+  --fg: #1d2329; --muted: #5b6670; --bg: #fbfbfa; --line: #e2e4e6;
+  --match: #2a6fdb; --new: #d6462f; --miss: #8a939b; --warn-bg: #fff4e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 16px; font: 15px/1.45 system-ui, sans-serif;
+       color: var(--fg); background: var(--bg); }
+h1 { font-size: 1.45rem; margin: 0 0 6px; }
+.tag { font-size: .7rem; vertical-align: middle; text-transform: uppercase; letter-spacing: .05em;
+       background: var(--fg); color: #fff; border-radius: 3px; padding: 2px 6px; }
+.sub { color: var(--muted); margin: 0 0 8px; }
+.warn { background: var(--warn-bg); border-left: 4px solid #e0a030; padding: 8px 12px; margin: 0 0 14px; }
+a { color: var(--match); }
+#status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px;
+        min-width: 130px; display: flex; flex-direction: column; }
+.stat .label { font-size: .78rem; color: var(--muted); }
+.stat .value { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ok { color: #1f8a4c; } .bad { color: var(--new); }
+select { font: inherit; margin-top: 2px; }
+#map { height: 460px; border: 1px solid var(--line); border-radius: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; color: var(--muted); margin: 8px 0 16px; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.det-match { background: var(--match); }
+.det-new { background: var(--new); }
+.cat-miss { border: 2px solid var(--miss); }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+tr.new td:first-child { border-left: 3px solid var(--new); }
+tr.match td:first-child { border-left: 3px solid var(--match); }
+footer { color: var(--muted); font-size: .82rem; margin-top: 18px; }
+@media (max-width: 640px) {
+  #map { height: 340px; }
+  th:nth-child(5), td:nth-child(5), th:nth-child(6), td:nth-child(6) { display: none; }
+}

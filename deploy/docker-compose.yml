@@ -1,0 +1,112 @@
+# Production: the whole detector plus the public events page on ONE small server.
+#
+#   cd deploy && cp .env.example .env   # then edit .env
+#   docker compose up -d --build
+#   docker compose logs -f ingest picker associator web
+#
+# Differences from the development compose file in the repo root:
+#   - one picker (SHARDS=1): PhaseNet takes ~0.4 s of CPU per 10 s cycle for all
+#     ~36 Delaware Basin stations, so a second shard only costs RAM
+#   - Postgres password from .env; a read-only role for the web page
+#   - Caddy in front: HTTPS certificates from Let's Encrypt, nothing else exposed
+#   - ingest exits after STALL_EXIT_S without data (stands in for the k8s liveness probe)
+#   - memory limits and log rotation, so nothing can fill the disk or starve the box
+#   - no Prometheus/Grafana: /healthz plus a free uptime monitor covers a single box
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-qd: &qd
+  image: quake-detector
+  restart: unless-stopped
+  logging: *logging
+  depends_on: [redis, postgres]
+
+x-env: &env
+  REDIS_URL: redis://redis:6379/0
+  PG_DSN: postgresql://quake:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/quake
+  SHARDS: "1"
+  BOX_MINLAT: ${BOX_MINLAT:-31.0}
+  BOX_MAXLAT: ${BOX_MAXLAT:-32.2}
+  BOX_MINLON: ${BOX_MINLON:--104.6}
+  BOX_MAXLON: ${BOX_MAXLON:--103.0}
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # a bus, not storage
+    mem_limit: 512m
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: quake
+      POSTGRES_DB: quake
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?set WEB_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro    # runs once, on an empty volume
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "quake"]
+      interval: 10s
+    mem_limit: 512m
+
+  ingest:
+    <<: *qd
+    build: {context: .., dockerfile: Dockerfile}
+    command: python -m services.ingest
+    environment:
+      <<: *env
+      STALL_EXIT_S: "120"
+    mem_limit: 768m
+
+  picker:
+    <<: *qd
+    command: python -m services.picker
+    environment:
+      <<: *env
+      SHARD: "0"
+    mem_limit: 2g
+
+  associator:
+    <<: *qd
+    command: python -m services.associator
+    environment: *env
+    mem_limit: 1g
+
+  web:
+    <<: *qd
+    command: python -m services.web
+    depends_on: [postgres]
+    environment:                        # read-only role only; no owner password here
+      WEB_PG_DSN: postgresql://web:${WEB_DB_PASSWORD}@postgres:5432/quake
+      BOX_MINLAT: ${BOX_MINLAT:-31.0}
+      BOX_MAXLAT: ${BOX_MAXLAT:-32.2}
+      BOX_MINLON: ${BOX_MINLON:--104.6}
+      BOX_MAXLON: ${BOX_MAXLON:--103.0}
+    mem_limit: 384m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [web]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

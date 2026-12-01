@@ -35,6 +35,8 @@ create table if not exists picks (station text, phase text, time_utc timestamptz
   prob real, found_utc timestamptz);
 create table if not exists events (origin_utc timestamptz, lat real, lon real,
   depth_km real, n_sta int, n_picks int, reported_utc timestamptz, latency_s real);
+create index if not exists picks_found_utc on picks (found_utc);
+create index if not exists events_origin_utc on events (origin_utc);
 """
 
 

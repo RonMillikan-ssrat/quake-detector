@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permian Basin earthquake detector (experimental)</title>
+<meta name="description" content="Earthquakes detected automatically with a machine-learning picker on live TexNet seismic data in the Delaware Basin, compared with the official catalog.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Permian Basin earthquake detector <span class="tag">experimental</span></h1>
+  <p class="sub">Automatic detections from live <a href="https://www.beg.utexas.edu/texnet-cisr/texnet">TexNet</a>
+    seismometers in the Delaware Basin, made by a machine-learning phase picker (PhaseNet) and an associator.
+    Each detection is compared with the <a href="https://earthquake.usgs.gov/earthquakes/search/">USGS ComCat catalog</a>,
+    which includes TexNet's reviewed events.</p>
+  <p class="warn"><strong>Not an official alert or catalog.</strong> Detections are unreviewed and may be false.
+    Locations can be off by about 5 km and depths are not estimated. For authoritative information use
+    <a href="https://catalog.texnet.beg.utexas.edu/">TexNet</a> or the
+    <a href="https://earthquake.usgs.gov/">USGS</a>.</p>
+</header>
+
+<section id="status" aria-live="polite">
+  <div class="stat"><span class="label">Detector</span><span id="s-feed" class="value">…</span></div>
+  <div class="stat"><span class="label">Detections, 24 h</span><span id="s-24h" class="value">…</span></div>
+  <div class="stat"><span class="label">In window</span><span id="s-win" class="value">…</span></div>
+  <div class="stat"><span class="label">Not in catalog</span><span id="s-new" class="value">…</span></div>
+  <label class="stat"><span class="label">Window</span>
+    <select id="days">
+      <option value="1">1 day</option>
+      <option value="7" selected>7 days</option>
+      <option value="30">30 days</option>
+      <option value="90">90 days</option>
+    </select>
+  </label>
+</section>
+
+<div id="map" role="img" aria-label="Map of detected and cataloged earthquakes"></div>
+<div class="legend">
+  <span><i class="dot det-match"></i>Detected, also in catalog</span>
+  <span><i class="dot det-new"></i>Detected, not in catalog</span>
+  <span><i class="dot cat-miss"></i>In catalog, not detected</span>
+  <span id="cat-note"></span>
+</div>
+
+<table>
+  <thead><tr>
+    <th>Origin time (UTC)</th><th>Lat</th><th>Lon</th><th>Stations</th><th>Picks</th>
+    <th>Reported after</th><th>Catalog match</th>
+  </tr></thead>
+  <tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody>
+</table>
+
+<footer>
+  <p>Data: TexNet seismic network, University of Texas Bureau of Economic Geology. Catalog: USGS ComCat.
+    Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+    JSON: <a href="/api/events?days=7">/api/events</a>, <a href="/api/status">/api/status</a>.
+    Source: <a href="https://github.com/RonMillikan-ssrat/quake-detector">quake-detector on GitHub</a>.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/app.js"></script>
+</body>
+</html>
